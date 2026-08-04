@@ -1,0 +1,19 @@
+{
+  "name": "review-paper-generator",
+  "version": "1.0.0",
+  "description": "Frontend UI for the Review Paper Generator",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@tiptap/core": "^2.1.12",
+    "@tiptap/extension-bubble-menu": "^2.1.12",
+    "@tiptap/extension-mention": "^2.1.12",
+    "@tiptap/starter-kit": "^2.1.12",
+    "katex": "^0.16.8"
+  },
+  "devDependencies": {
+    "vite": "^4.5.0"
+  }
+}

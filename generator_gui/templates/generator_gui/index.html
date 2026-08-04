@@ -1,0 +1,208 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One-Stop Review Paper Writer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <div class="background-animation"></div>
+    <div class="container">
+        <header>
+            <h1>Review Paper Generator</h1>
+            <p>Your one-stop command center for generating academic review papers.</p>
+        </header>
+
+        <form id="generator-form">
+            <!-- Basic Information -->
+            <section class="card">
+                <h2>1. Core Information</h2>
+                <div class="form-group">
+                    <label for="title">Paper Title / Topic</label>
+                    <input type="text" id="title" name="title" placeholder="e.g. Multi-Stream Deep Neural Networks for Brain MRI..." required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Methodology (Select multiple for hybrid)</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="methodology" value="slr"> Systematic Literature Review (SLR)</label>
+                        <label><input type="checkbox" name="methodology" value="meta"> Meta-analysis</label>
+                        <label><input type="checkbox" name="methodology" value="prisma"> PRISMA</label>
+                        <label><input type="checkbox" name="methodology" value="scoping"> Scoping Review</label>
+                        <label><input type="checkbox" name="methodology" value="narrative"> Narrative Review</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="directory">Local Directory Path (Existing Papers)</label>
+                    <input type="text" id="directory" name="directory" placeholder="e.g. C:\Users\Papers\Alzheimers\">
+                </div>
+            </section>
+
+            <!-- Target Journals -->
+            <section class="card">
+                <h2>2. Target Journals & Databases</h2>
+                <div class="form-group">
+                    <label>Target Search Databases (Select multiple)</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="databases" value="ieee"> IEEE Xplore</label>
+                        <label><input type="checkbox" name="databases" value="springer"> Springer</label>
+                        <label><input type="checkbox" name="databases" value="elsevier"> Elsevier</label>
+                        <label><input type="checkbox" name="databases" value="pubmed"> PubMed</label>
+                        <label><input type="checkbox" name="databases" value="acm"> ACM Digital Library</label>
+                        <label><input type="checkbox" name="databases" value="arxiv"> arXiv</label>
+                    </div>
+                </div>
+
+                <div class="form-group" id="publish-journal-container">
+                    <label>Target Publication Journal(s) (Formatting)</label>
+                    <div class="dynamic-inputs" id="journal-inputs">
+                        <div class="dynamic-input-row">
+                            <input type="text" name="publish_journal" placeholder="e.g. Nature Medicine, IEEE TMI">
+                        </div>
+                    </div>
+                    <button type="button" class="btn-secondary small-btn" id="add-journal-btn">+ Add Other Journal</button>
+                </div>
+            </section>
+
+            <!-- Configuration -->
+            <section class="card">
+                <h2>3. Paper Configuration Options</h2>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label for="word_count">Desired Word Count limit</label>
+                        <input type="number" id="word_count" name="word_count" placeholder="e.g. 8000">
+                    </div>
+                    <div class="form-group half">
+                        <label for="min_references">Min. Number of References</label>
+                        <input type="number" id="min_references" name="min_references" placeholder="e.g. 50">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="keywords">Specific Keywords (Comma-separated)</label>
+                    <input type="text" id="keywords" name="keywords" placeholder="e.g. MRI, Deep Learning, Alzheimer's, Multi-stream">
+                </div>
+                
+                <div class="form-group">
+                    <label for="tone">Tone and Style of Writing</label>
+                    <select id="tone" name="tone">
+                        <option value="academic">Standard Academic</option>
+                        <option value="phd">Advanced / PhD Level</option>
+                        <option value="accessible">Accessible / Educational</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="rqs">Key Research Questions (RQs)</label>
+                    <textarea id="rqs" name="rqs" rows="3" placeholder="RQ1: What are the primary MRI modalities used?&#10;RQ2: How effective are multi-stream architectures?"></textarea>
+                </div>
+            </section>
+
+            <!-- API Keys -->
+            <section class="card">
+                <h2>4. API Key Configurations</h2>
+                <p class="subtitle">Securely provide API keys for the services you want to use.</p>
+                <div class="form-group">
+                    <label for="llm_key">LLM Model API Key (OpenAI/Gemini)</label>
+                    <div class="password-input">
+                        <input type="password" id="llm_key" name="llm_key" placeholder="Enter API Key">
+                        <button type="button" class="toggle-password">Show</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="openalex_key">OpenAlex API Key (Optional)</label>
+                    <div class="password-input">
+                        <input type="password" id="openalex_key" name="openalex_key" placeholder="Enter API Key">
+                        <button type="button" class="toggle-password">Show</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="semantic_scholar_key">Semantic Scholar API Key</label>
+                    <div class="password-input">
+                        <input type="password" id="semantic_scholar_key" name="semantic_scholar_key" placeholder="Enter API Key">
+                        <button type="button" class="toggle-password">Show</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="stealthgpt_key">StealthGPT API Key (Optional)</label>
+                    <div class="password-input">
+                        <input type="password" id="stealthgpt_key" name="stealthgpt_key" placeholder="Enter API Key">
+                        <button type="button" class="toggle-password">Show</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="paperpal_key">Paperpal API Key (Optional)</label>
+                    <div class="password-input">
+                        <input type="password" id="paperpal_key" name="paperpal_key" placeholder="Enter API Key">
+                        <button type="button" class="toggle-password">Show</button>
+                    </div>
+                </div>
+                
+                <div id="extra-api-keys-container"></div>
+                <button type="button" class="btn-secondary small-btn" id="add-api-key-btn">+ Add Extra API Key</button>
+            </section>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary" id="submit-btn">
+                    <span class="btn-text">Generate Paper Pipeline</span>
+                    <div class="loader" style="display: none;"></div>
+                </button>
+            </div>
+            <div id="status-message" class="status-message"></div>
+        </form>
+
+        <!-- Editor Interface -->
+        <section class="card" id="editor-section" style="margin-top: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                <h2>Interactive Review Editor</h2>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <label for="project-picker" style="font-size: 0.9rem; color: var(--text-secondary);">Project:</label>
+                    <select id="project-picker" style="padding: 0.4rem; border-radius: 4px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-primary); max-width: 320px;">
+                        <option value="">Loading…</option>
+                    </select>
+                    <button type="button" class="btn-secondary small-btn" id="reload-draft-btn" style="display: none;">Reload draft</button>
+                    <button type="button" class="btn-primary small-btn" id="export-zip-btn">Export to Overleaf (.zip)</button>
+                </div>
+            </div>
+
+            <input type="hidden" id="project-id" value="">
+            <div id="editor-status" style="margin-top: 0.75rem; font-size: 0.85rem; color: var(--text-secondary); min-height: 1.2em;"></div>
+            <div id="editor-container" style="border: 1px solid #ccc; padding: 1rem; border-radius: 8px; min-height: 400px; margin-top: 0.5rem; background: #fff;"></div>
+
+            <!-- Proactive Chat Assistant & Scorecard UI -->
+            <div id="chat-sidebar" style="margin-top: 1rem; border: 1px solid var(--card-border); padding: 1rem; border-radius: 8px; background: var(--card-bg);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin-bottom: 0;">Proactive Chat</h3>
+                    <div id="scorecard-container" style="display: flex; align-items: center; gap: 0.5rem;" title="Academic Rigor Score">
+                        <span style="font-size: 0.9rem; color: var(--text-secondary);">Rigor Score:</span>
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-color); border: 2px solid var(--text-secondary); display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 0.9rem; transition: border-color 0.5s ease, color 0.5s ease;" id="rigor-score-display">
+                            --
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="chat-log" style="height: 250px; overflow-y: auto; border: 1px solid var(--input-border); background: var(--input-bg); padding: 1rem; border-radius: 4px; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                    <div style="color: var(--text-secondary); margin-bottom: 0.5rem;"><em>Assistant: Hello! I am here to help you write this paper. Highlight text in the editor to ask me to rewrite it, or ask me questions about the literature here.</em></div>
+                </div>
+                
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="chat-input" placeholder="Ask a question..." style="flex: 1; padding: 0.5rem; border-radius: 4px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-primary);">
+                    <button type="button" id="chat-send-btn" class="btn-primary small-btn" style="padding: 0.5rem 1rem;">Send</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- KaTeX CSS for math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    
+    <!-- Vite injected module for TipTap -->
+    <script type="module" src="http://localhost:5173/generator_gui/static/js/interactive_editor.js"></script>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

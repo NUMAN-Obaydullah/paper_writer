@@ -1,0 +1,3 @@
+## 2024-08-06 - Configure vector indexes explicitly for pgvector in Django
+**Learning:** By default, Django uses a standard index (B-tree) when `models.Index` is used. For vector fields using `pgvector`, this does not leverage vector-specific indexing features like HNSW for approximate nearest neighbor search, resulting in suboptimal performance for vector search queries.
+**Action:** When configuring vector indexes for `pgvector` in Django models, always explicitly use `pgvector.django.HnswIndex` (or `IvfflatIndex`) rather than the default `models.Index` to ensure the database properly utilizes vector-specific indexing.

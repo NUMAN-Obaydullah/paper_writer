@@ -1,5 +1,5 @@
 from django.db import models
-from pgvector.django import VectorField
+from pgvector.django import VectorField, HnswIndex
 
 class ReviewProject(models.Model):
     """Tracks the overarching review paper the user is generating."""
@@ -53,9 +53,11 @@ class PaperChunk(models.Model):
         # Create an HNSW index for lighting-fast nearest-neighbor search
         # HNSW is vastly superior to IVF for production RAG pipelines
         indexes = [
-            models.Index(
+            HnswIndex(
                 name='chunk_embedding_idx',
                 fields=['embedding'],
+                m=16,
+                ef_construction=64,
                 opclasses=['vector_cosine_ops'] # Using Cosine distance
             )
         ]

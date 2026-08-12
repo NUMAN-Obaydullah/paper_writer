@@ -1,0 +1,3 @@
+## 2024-05-24 - Avoiding Cartesian product in Django ORM with multiple Counts
+**Learning:** Using multiple `Count()` annotations with `distinct=True` on a Django queryset over connected relations (e.g. `papers` and `sections` on `ReviewProject`) joins those relations directly. This creates a massive Cartesian product under the hood (e.g. 50 papers * 10 sections = 500 rows returned per project before aggregation), which absolutely destroys database performance as relations grow.
+**Action:** When aggregating counts from multiple independent related models, always use `Subquery` with `OuterRef` and aggregate the counts separately, then `Coalesce` them onto the main queryset. This ensures the counts are processed efficiently without exploding row combinations.

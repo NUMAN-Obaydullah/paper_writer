@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Subquery, OuterRef, IntegerField
+from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
@@ -93,16 +94,36 @@ def list_projects(request):
     Without this the editor has no way back to a run: section text lives in the
     database, but the browser only ever learned about it from a WebSocket push.
     """
+    # ⚡ Bolt Optimization: Using Subqueries for independent counts instead of
+    # multiple Count(..., distinct=True) annotations to prevent massive Cartesian products
+    # in the SQL JOIN. This significantly speeds up the project listing endpoint.
+    paper_sq = ScrapedPaper.objects.filter(
+        project=OuterRef('pk')
+    ).order_by().values('project').annotate(
+        c=Count('id')
+    ).values('c')
+
+    section_sq = PaperSection.objects.filter(
+        project=OuterRef('pk')
+    ).order_by().values('project').annotate(
+        c=Count('id')
+    ).values('c')
+
+    drafted_sq = PaperSection.objects.filter(
+        project=OuterRef('pk'),
+        content__isnull=False
+    ).exclude(
+        content=""
+    ).order_by().values('project').annotate(
+        c=Count('id')
+    ).values('c')
+
     projects = (
         ReviewProject.objects
         .annotate(
-            paper_count=Count("papers", distinct=True),
-            section_count=Count("sections", distinct=True),
-            drafted_count=Count(
-                "sections",
-                filter=Q(sections__content__isnull=False) & ~Q(sections__content=""),
-                distinct=True,
-            ),
+            paper_count=Coalesce(Subquery(paper_sq, output_field=IntegerField()), 0),
+            section_count=Coalesce(Subquery(section_sq, output_field=IntegerField()), 0),
+            drafted_count=Coalesce(Subquery(drafted_sq, output_field=IntegerField()), 0),
         )
         .order_by("-created_at")
     )

@@ -1,0 +1,3 @@
+## 2024-10-24 - Avoiding Cartesian Products with Subqueries in Django ORM
+**Learning:** When aggregating counts from multiple independent related models using Django ORM (e.g., `ReviewProject` linked to both `ScrapedPaper` and `PaperSection`), using multiple `Count("related_model", distinct=True)` causes multiple `LEFT OUTER JOIN`s. This leads to a massive Cartesian product before the `COUNT(DISTINCT ...)` is applied, causing significant database slowdowns on larger datasets.
+**Action:** Always use `Subquery` with `OuterRef` and `Coalesce` for independent aggregations on the same query to ensure subqueries execute independently and avoid Cartesian joins.

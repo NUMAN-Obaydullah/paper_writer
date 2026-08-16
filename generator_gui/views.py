@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Subquery, OuterRef, IntegerField
+from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
@@ -93,16 +94,39 @@ def list_projects(request):
     Without this the editor has no way back to a run: section text lives in the
     database, but the browser only ever learned about it from a WebSocket push.
     """
+    # Performance Optimization: Using Subquery + Coalesce to avoid Cartesian product explosion
+    # when calculating counts across multiple independent relationships (papers, sections).
+    # Replaces multiple Count(..., distinct=True) annotations.
+    papers_subquery = Subquery(
+        ScrapedPaper.objects.filter(project=OuterRef('pk'))
+        .values('project')
+        .annotate(count=Count('pk'))
+        .values('count')
+    )
+
+    sections_subquery = Subquery(
+        PaperSection.objects.filter(project=OuterRef('pk'))
+        .values('project')
+        .annotate(count=Count('pk'))
+        .values('count')
+    )
+
+    drafted_subquery = Subquery(
+        PaperSection.objects.filter(
+            project=OuterRef('pk'),
+            content__isnull=False
+        ).exclude(content="")
+        .values('project')
+        .annotate(count=Count('pk'))
+        .values('count')
+    )
+
     projects = (
         ReviewProject.objects
         .annotate(
-            paper_count=Count("papers", distinct=True),
-            section_count=Count("sections", distinct=True),
-            drafted_count=Count(
-                "sections",
-                filter=Q(sections__content__isnull=False) & ~Q(sections__content=""),
-                distinct=True,
-            ),
+            paper_count=Coalesce(papers_subquery, 0, output_field=IntegerField()),
+            section_count=Coalesce(sections_subquery, 0, output_field=IntegerField()),
+            drafted_count=Coalesce(drafted_subquery, 0, output_field=IntegerField()),
         )
         .order_by("-created_at")
     )
